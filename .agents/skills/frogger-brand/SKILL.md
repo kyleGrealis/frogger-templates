@@ -48,16 +48,14 @@ Configure the project's identity (`_variables.yml`, `_brand.yml`, `_quarto.yml`,
    * Ensure all hex colors in `color.palette` are quoted strings (e.g., `"#005030"`), `color.primary` references a valid key in `color.palette`, and fonts default to `source: bunny`.
    * **Register & Embed Logos the Quarto Way (`{{< brand logo ... >}}`)**:
      * Define logos in `_brand.yml` under `logo:` (`small`, `medium`, `large`, or named keys under `logo.images:`).
-     * Whenever embedding a logo or brand asset inside a `.qmd` document (or YAML frontmatter), **always use Quarto's native `{{< brand logo small >}}` (or `medium`, `large`, or `{{< brand logo <name> >}}`) shortcode**—never hardcode raw relative Markdown image paths like `![](../logos/...)`.
+     * Whenever embedding a logo or brand asset inside a `.qmd` document (or YAML frontmatter), **always use Quarto's native `{{< brand logo small >}}` (or `medium`, `large`, or `{{< brand logo <name> >}}`) shortcode**, never hardcode raw relative Markdown image paths like `![](../logos/...)`.
      * Similarly, use `{{< brand color primary >}}` (or palette key names) and `{{< var <field> >}}` shortcodes when referencing brand colors or `_variables.yml` metadata in `.qmd` files.
-   * **Keep Logo File Sizes Small (`<= 400px`)**: Because `_quarto.yml` sets `embed-resources: true` to produce self-contained `.html` files, large camera photos in `logos/` will bloat rendered HTML files. Whenever adding or downloading an image into `logos/`, check its dimensions/size and resize it if larger than `400px` wide (e.g., `sips -Z 400 logos/<file>` on macOS).
+   * **Keep Logo File Sizes Small (`<= 400px`)**: Because `_quarto.yml` sets `embed-resources: true` to produce self-contained `.html` files, large camera photos in `logos/` will bloat rendered HTML files. Whenever adding or downloading an image into `logos/`, check its dimensions/size and resize it if larger than `400px` wide (e.g., `sips -Z 400 logos/<file>` on macOS, `magick logos/<file> -resize 400x logos/<file>` on Linux/Windows, or `magick::image_scale()` in R).
 3. **Update `_quarto.yml`, `analysis/index.qmd`, & `README.md`**:
    * Set `project.title` in `_quarto.yml` and `title` (plus optional `subtitle`) in `analysis/index.qmd`.
    * Populate `Code Author`, `Description`, and `Purpose` in `README.md`.
-4. **Render to Verify**:
-   ```bash
-   $(command -v quarto || ls /Applications/Positron.app/Contents/Resources/app/quarto/bin/quarto /Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto 2>/dev/null | head -n 1) render
-   ```
+4. **Render to Verify (Cross-Platform)**:
+   Run `quarto render` from the project root. If `quarto` is not on `PATH` (e.g., bundled inside Positron or RStudio), run `Rscript -e "quarto::quarto_render()"` when the `quarto` R package is installed, or invoke the IDE-bundled `quarto` binary for the current OS (macOS `/Applications/Positron.app/...`, Linux `/usr/lib/positron/...`, Windows `%LOCALAPPDATA%\Programs\Positron\...`).
    *(Do not `grep`, `sed`, or `read_file` on rendered `docs/analysis/*.html` files, as `embed-resources: true` URL/base64-encodes styles and images into multi-megabyte lines. Trust the `0` exit code of `quarto render`.)*
 
 ---

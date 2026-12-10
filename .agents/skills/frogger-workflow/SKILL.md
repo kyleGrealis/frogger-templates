@@ -28,9 +28,11 @@ Maintain the `{froggeR}` research compendium layout (`R/`, `analysis/`, `www/`, 
    source(here::here("R", "_load.R"))
    ```
    ````
-3. **Use Quarto Shortcodes for Metadata & Logos (`{{< var >}}` & `{{< brand >}}`)**:
+3. **Cross-References, Inline R, & Quarto Shortcodes (`{{< var >}}` & `{{< brand >}}`)**:
    * Wire author metadata from `_variables.yml` via `{{< var <field> >}}` shortcodes in `_quarto.yml` (project-wide) or in the document YAML frontmatter.
    * Whenever placing a project logo or brand color inside a `.qmd` document, **always use Quarto's native brand shortcodes** (`{{< brand logo small >}}`, `{{< brand logo medium >}}`, `{{< brand logo large >}}`, `{{< brand logo <name> >}}`, or `{{< brand color primary >}}`) rather than hardcoded relative Markdown image links (`![](../logos/...)`).
+   * Use Quarto's type prefixes for cross-references (`fig-`, `tbl-`, `sec-`, `eq-` referenced with `@fig-...`, `@tbl-...`) and dash-separated chunk options (`fig-cap`, not `fig.cap`).
+   * Keep inline `` `{r} expr` `` references strictly downstream of the chunk that creates the object, and leave blank lines around headings, chunks, and fenced divs.
 4. **Update `_quarto.yml` (Only If Using `type: website`)**:
    By default, `_quarto.yml` renders standalone, self-contained HTML documents (`embed-resources: true`) into `docs/analysis/`. If the user has converted `_quarto.yml` into a multi-page website (`project.type: website`), also add the new `.qmd` file under `website.sidebar.contents`.
 
@@ -100,9 +102,6 @@ Whenever new variables are created or summarized in `gtsummary::tbl_summary()` /
 
 After adding or modifying `.qmd` files, `R/` scripts, or `_quarto.yml`:
 1. Verify all `source()` and data paths use `here::here()`.
-2. Render the project from the project root using Quarto (supporting system PATH, Positron, and RStudio bundled binaries):
-   ```bash
-   $(command -v quarto || ls /Applications/Positron.app/Contents/Resources/app/quarto/bin/quarto /Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto 2>/dev/null | head -n 1) render
-   ```
+2. Render the project from the project root with `quarto render`. If `quarto` is not on `PATH` (e.g., bundled inside Positron or RStudio), run `Rscript -e "quarto::quarto_render()"` when the `quarto` R package is installed, or invoke the IDE-bundled `quarto` binary for the current OS (macOS `/Applications/Positron.app/...`, Linux `/usr/lib/positron/...`, Windows `%LOCALAPPDATA%\Programs\Positron\...`).
 3. **Never `grep`, `sed`, or `read_file` on rendered `docs/analysis/*.html` files**:
    Because `embed-resources: true` base64/URL-encodes fonts, stylesheets, and images into single multi-megabyte lines, inspecting the raw `.html` wastes tool calls. Trust a `0` exit code from `quarto render`.
